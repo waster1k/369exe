@@ -132,6 +132,12 @@ class MainWindow(QMainWindow):
         e.setValidator(self.digits)
         return e
 
+    def _section_label(self, text):
+        lbl = QLabel(text)
+        lbl.setObjectName("section")
+        lbl.setAlignment(Qt.AlignCenter)
+        return lbl
+
     def _build_ui(self):
         root = QWidget(); root.setObjectName("root")
         self.setCentralWidget(root)
@@ -150,15 +156,6 @@ class MainWindow(QMainWindow):
         header.addWidget(settings_btn, 0, Qt.AlignTop)
         outer.addLayout(header)
 
-        # === УПРАВЛЕНИЕ наверху (только Очистить форму) ===
-        ctrl_card = QFrame(); ctrl_card.setObjectName("card")
-        ccl = QHBoxLayout(ctrl_card); ccl.setContentsMargins(18, 12, 18, 12)
-        ccl.addWidget(self._label("УПРАВЛЕНИЕ", "section")); ccl.addStretch()
-        self.btn_clear = QPushButton("Очистить форму"); self.btn_clear.setObjectName("danger")
-        self.btn_clear.clicked.connect(self.clear_form)
-        ccl.addWidget(self.btn_clear)
-        outer.addWidget(ctrl_card)
-
         # прокрутка
         scroll = QScrollArea(); scroll.setWidgetResizable(True)
         content = QWidget(); content.setObjectName("content")
@@ -169,7 +166,7 @@ class MainWindow(QMainWindow):
 
         sch_card = QFrame(); sch_card.setObjectName("card")
         sch_lay = QVBoxLayout(sch_card); sch_lay.setContentsMargins(18, 16, 18, 16); sch_lay.setSpacing(10)
-        sch_lay.addWidget(self._label("РАСПИСАНИЕ", "section"))
+        sch_lay.addWidget(self._section_label("РАСПИСАНИЕ"))
 
         time_row = QHBoxLayout(); time_row.setSpacing(10)
         self.hh = self._time_field("Часы", "18")
@@ -180,21 +177,27 @@ class MainWindow(QMainWindow):
 
         self.schedule_status = QLabel("Время регистрации: —")
         self.schedule_status.setObjectName("schedule_status")
+        self.schedule_status.setAlignment(Qt.AlignCenter)
         sch_lay.addWidget(self.schedule_status)
-        sch_lay.addWidget(self._label("Время по часовому поясу Windows. Отправка сработает, пока приложение открыто.", "hint"))
 
-        plan_row = QHBoxLayout()
-        self.btn_plan = QPushButton("Запланировать"); self.btn_plan.setObjectName("primary")
+        hint = self._label("Время по часовому поясу Windows. Отправка сработает, пока приложение открыто.", "hint")
+        hint.setAlignment(Qt.AlignCenter)
+        sch_lay.addWidget(hint)
+
+        # «Сброс времени» по центру карточки
+        reset_row = QHBoxLayout()
+        reset_row.addStretch()
         self.btn_reset_time = QPushButton("Сброс времени")
-        self.btn_plan.clicked.connect(self.plan_registration)
         self.btn_reset_time.clicked.connect(self.reset_plan)
-        plan_row.addWidget(self.btn_plan); plan_row.addWidget(self.btn_reset_time); plan_row.addStretch()
-        sch_lay.addLayout(plan_row)
+        reset_row.addWidget(self.btn_reset_time)
+        reset_row.addStretch()
+        sch_lay.addLayout(reset_row)
+
         top_row.addWidget(sch_card, 1)
 
         team_card = QFrame(); team_card.setObjectName("card")
         team_lay = QVBoxLayout(team_card); team_lay.setContentsMargins(18, 16, 18, 16); team_lay.setSpacing(8)
-        team_lay.addWidget(self._label("ДАННЫЕ КОМАНДЫ", "section"))
+        team_lay.addWidget(self._section_label("ДАННЫЕ КОМАНДЫ"))
         team_lay.addWidget(self._label("Название команды", "field_label"))
         self.team_name = QLineEdit(); self.team_name.setPlaceholderText("Введите название")
         team_lay.addWidget(self.team_name)
@@ -218,7 +221,7 @@ class MainWindow(QMainWindow):
         # состав
         roster_card = QFrame(); roster_card.setObjectName("card")
         roster_lay = QVBoxLayout(roster_card); roster_lay.setContentsMargins(18, 16, 18, 16); roster_lay.setSpacing(12)
-        roster_lay.addWidget(self._label("СОСТАВ КОМАНДЫ", "section"))
+        roster_lay.addWidget(self._section_label("СОСТАВ КОМАНДЫ"))
 
         p1_frame = QFrame(); p1_frame.setObjectName("player_card")
         p1_lay = QVBoxLayout(p1_frame); p1_lay.setContentsMargins(14, 12, 14, 12); p1_lay.setSpacing(6)
@@ -249,13 +252,29 @@ class MainWindow(QMainWindow):
 
         links_card = QFrame(); links_card.setObjectName("card")
         links_lay = QVBoxLayout(links_card); links_lay.setContentsMargins(18, 16, 18, 16); links_lay.setSpacing(8)
-        links_lay.addWidget(self._label("ССЫЛКА НА СООБЩЕНИЕ DISCORD", "section"))
+        links_lay.addWidget(self._section_label("ССЫЛКА НА СООБЩЕНИЕ DISCORD"))
         self.discord_link = QLineEdit(); self.discord_link.setPlaceholderText("https://discord.com/channels/...")
         links_lay.addWidget(self.discord_link)
         col.addWidget(links_card)
 
         col.addStretch()
         scroll.setWidget(content); outer.addWidget(scroll, 1)
+
+        # === УПРАВЛЕНИЕ внизу: Запланировать + Очистить форму ===
+        ctrl_card = QFrame(); ctrl_card.setObjectName("card")
+        ctrl_outer = QVBoxLayout(ctrl_card); ctrl_outer.setContentsMargins(18, 12, 18, 12); ctrl_outer.setSpacing(8)
+        ctrl_outer.addWidget(self._section_label("УПРАВЛЕНИЕ"))
+        ctrl_row = QHBoxLayout()
+        ctrl_row.addStretch()
+        self.btn_plan = QPushButton("Запланировать"); self.btn_plan.setObjectName("primary")
+        self.btn_plan.clicked.connect(self.plan_registration)
+        self.btn_clear = QPushButton("Очистить форму"); self.btn_clear.setObjectName("danger")
+        self.btn_clear.clicked.connect(self.clear_form)
+        ctrl_row.addWidget(self.btn_plan)
+        ctrl_row.addWidget(self.btn_clear)
+        ctrl_row.addStretch()
+        ctrl_outer.addLayout(ctrl_row)
+        outer.addWidget(ctrl_card)
 
         required_fields = [self.team_name, self.discord_link, self.p1_static,
                            self.hh[1], self.mm[1], self.ss[1]]
