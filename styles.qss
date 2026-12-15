@@ -3,102 +3,112 @@
     color: #e6e6e6;
 }
 QMainWindow, QWidget#root {
-    background-color: #0b0b0d;
+    background-color: #0e0e0e;
 }
-QLabel#logo {
+QWidget#content {
     background: transparent;
-    color: #ff1a1a;
-    font-size: 96px;
-    font-weight: 900;
-    letter-spacing: 10px;
+}
+QLabel#title {
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 4px;
+}
+QLabel#subtitle {
+    color: #8a8a8a;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
 }
 QLabel#section {
-    color: #ff3b3b;
-    font-size: 13px;
+    color: #d9d9d9;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 2px;
-    padding-top: 6px;
 }
-QLabel#sub {
-    color: #bbb;
+QLabel#field_label {
+    color: #9a9a9a;
+    font-size: 12px;
+}
+QLabel#player_title {
+    color: #ffffff;
     font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+QLabel#hint {
+    color: #666666;
+    font-size: 11px;
+}
+QLabel#schedule_status {
+    color: #e01b1b;
+    font-size: 14px;
     font-weight: 600;
-    margin-top: 6px;
 }
-QLabel#clock {
-    color: #ff1a1a;
-    font-size: 46px;
-    font-weight: 800;
-    background: #111114;
-    border: 1px solid #3a0a0a;
-    border-radius: 10px;
-    padding: 8px 18px;
-}
-QLineEdit {
-    background: #121216;
-    border: 1px solid #2a2a30;
-    border-radius: 8px;
+QLineEdit, QComboBox {
+    background: #151515;
+    border: 1px solid #262626;
+    border-radius: 6px;
     padding: 8px 10px;
     font-size: 13px;
-    selection-background-color: #ff1a1a;
+    selection-background-color: #e01b1b;
 }
-QLineEdit:focus {
-    border: 1px solid #ff1a1a;
-    background: #16161b;
+QLineEdit:focus, QComboBox:focus {
+    border: 1px solid #e01b1b;
 }
 QLineEdit[invalid="true"] {
-    border: 1px solid #ff1a1a;
-    background: #1a0d0d;
+    border: 1px solid #e01b1b;
+    background: #1c0f0f;
 }
-QLineEdit[invalid="true"]:focus {
-    border: 1px solid #ff3b3b;
-    background: #1f1010;
+QComboBox::drop-down {
+    border: none;
+    width: 24px;
 }
 QPushButton {
-    background: #1a1a20;
-    border: 1px solid #3a3a44;
-    border-radius: 8px;
-    padding: 9px 16px;
+    background: #1a1a1a;
+    border: 1px solid #2c2c2c;
+    border-radius: 6px;
+    padding: 8px 14px;
     font-size: 13px;
     font-weight: 600;
 }
 QPushButton:hover {
-    border: 1px solid #ff1a1a;
-    background: #221016;
-}
-QPushButton:pressed {
-    background: #ff1a1a;
-    color: #0b0b0d;
+    border: 1px solid #e01b1b;
 }
 QPushButton#primary {
-    background: #8b0000;
-    border: 1px solid #ff1a1a;
-    color: #fff;
+    background: #2a0a0a;
+    border: 1px solid #e01b1b;
+    color: #ffffff;
 }
 QPushButton#primary:hover {
-    background: #ff1a1a;
-    color: #0b0b0d;
+    background: #e01b1b;
+    color: #0e0e0e;
 }
 QPushButton#primary:disabled {
-    background: #1a1a20;
-    border: 1px solid #2a2a30;
-    color: #555;
+    background: #161616;
+    border: 1px solid #262626;
+    color: #555555;
 }
 QPushButton#danger {
-    background: #1a1a20;
-    border: 1px solid #ff3b3b;
+    background: #1a1a1a;
+    border: 1px solid #e01b1b;
     color: #ff6b6b;
 }
 QPushButton#danger:hover {
-    background: #ff1a1a;
-    color: #0b0b0d;
+    background: #e01b1b;
+    color: #0e0e0e;
 }
 QFrame#card {
-    background: #101014;
-    border: 1px solid #23232a;
-    border-radius: 12px;
+    background: #151515;
+    border: 1px solid #232323;
+    border-radius: 10px;
+}
+QFrame#player_card {
+    background: #181818;
+    border: 1px solid #262626;
+    border-radius: 8px;
 }
 QScrollArea { border: none; background: transparent; }
-QScrollBar:vertical { background: #0b0b0d; width: 10px; }
-QScrollBar::handle:vertical { background: #3a0a0a; border-radius: 5px; min-height: 24px; }
-QScrollBar::handle:vertical:hover { background: #ff1a1a; }
+QScrollBar:vertical { background: transparent; width: 8px; }
+QScrollBar::handle:vertical { background: #333; border-radius: 4px; min-height: 24px; }
+QScrollBar::handle:vertical:hover { background: #e01b1b; }
