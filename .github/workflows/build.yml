@@ -1,0 +1,38 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: Create icon
+        run: |
+          python -c "from PIL import Image; img=Image.open('logo.png').convert('RGBA'); px=img.load(); w,h=img.size; [px.__setitem__((x,y),(r,g,b,0)) for y in range(h) for x in range(w) for r,g,b,a in [px[x,y]] if r>230 and g>230 and b>230]; img.save('app.ico', format='ICO', sizes=[(256,256),(128,128),(64,64),(48,48),(32,32),(16,16)])"
+
+      - name: Build EXE
+        run: |
+          pyinstaller --noconfirm --onefile --windowed --icon "app.ico" --name "369_DarkMetal" --add-data "styles.qss;." --add-data "logo.png;." main.py
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 369_DarkMetal_EXE
+          path: dist/369_DarkMetal.exe
