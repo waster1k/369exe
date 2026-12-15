@@ -41,7 +41,7 @@ QLabel#hint {
     font-size: 11px;
 }
 QLabel#schedule_status {
-    color: #e01b1b;
+    color: #f2c200;
     font-size: 14px;
     font-weight: 600;
 }
