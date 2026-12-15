@@ -156,12 +156,10 @@ class MainWindow(QMainWindow):
         header.addWidget(settings_btn, 0, Qt.AlignTop)
         outer.addLayout(header)
 
-        # прокрутка
         scroll = QScrollArea(); scroll.setWidgetResizable(True)
         content = QWidget(); content.setObjectName("content")
         col = QVBoxLayout(content); col.setContentsMargins(0, 0, 0, 0); col.setSpacing(14)
 
-        # верхний ряд
         top_row = QHBoxLayout(); top_row.setSpacing(14)
 
         sch_card = QFrame(); sch_card.setObjectName("card")
@@ -184,7 +182,6 @@ class MainWindow(QMainWindow):
         hint.setAlignment(Qt.AlignCenter)
         sch_lay.addWidget(hint)
 
-        # «Сброс времени» по центру карточки
         reset_row = QHBoxLayout()
         reset_row.addStretch()
         self.btn_reset_time = QPushButton("Сброс времени")
@@ -218,7 +215,6 @@ class MainWindow(QMainWindow):
 
         col.addLayout(top_row)
 
-        # состав
         roster_card = QFrame(); roster_card.setObjectName("card")
         roster_lay = QVBoxLayout(roster_card); roster_lay.setContentsMargins(18, 16, 18, 16); roster_lay.setSpacing(12)
         roster_lay.addWidget(self._section_label("СОСТАВ КОМАНДЫ"))
@@ -260,13 +256,12 @@ class MainWindow(QMainWindow):
         col.addStretch()
         scroll.setWidget(content); outer.addWidget(scroll, 1)
 
-        # === УПРАВЛЕНИЕ внизу: Запланировать + Очистить форму ===
         ctrl_card = QFrame(); ctrl_card.setObjectName("card")
         ctrl_outer = QVBoxLayout(ctrl_card); ctrl_outer.setContentsMargins(18, 12, 18, 12); ctrl_outer.setSpacing(8)
         ctrl_outer.addWidget(self._section_label("УПРАВЛЕНИЕ"))
         ctrl_row = QHBoxLayout()
         ctrl_row.addStretch()
-        self.btn_plan = QPushButton("Запланировать"); self.btn_plan.setObjectName("primary")
+        self.btn_plan = QPushButton("Запланировать"); self.btn_plan.setObjectName("primary_green")
         self.btn_plan.clicked.connect(self.plan_registration)
         self.btn_clear = QPushButton("Очистить форму"); self.btn_clear.setObjectName("danger")
         self.btn_clear.clicked.connect(self.clear_form)
@@ -309,13 +304,11 @@ class MainWindow(QMainWindow):
         for idx, (frame, d, s) in enumerate(self.player_widgets, start=2):
             visible = idx <= count
             frame.setVisible(visible)
-            if visible:
-                for w in (d, s):
-                    w.setProperty("invalid", "false"); w.style().unpolish(w); w.style().polish(w)
         self._update_buttons_state()
 
-    def _set_invalid(self, widget, invalid):
-        widget.setProperty("invalid", "true" if invalid else "false")
+    def _set_state(self, widget, state):
+        widget.setProperty("invalid", "true" if state == "invalid" else "false")
+        widget.setProperty("filled", "true" if state == "filled" else "false")
         widget.style().unpolish(widget); widget.style().polish(widget)
 
     def _time_valid(self):
@@ -344,14 +337,10 @@ class MainWindow(QMainWindow):
     def _is_form_valid(self):
         return all(ok for _, ok in self._required_fields())
 
-    def _refresh_invalid_styles(self):
-        for widget, ok in self._required_fields():
-            self._set_invalid(widget, not ok)
-
     def _update_buttons_state(self):
-        self._refresh_invalid_styles()
-        valid = self._is_form_valid()
-        self.btn_plan.setEnabled(valid)
+        for widget, ok in self._required_fields():
+            self._set_state(widget, "filled" if ok else "invalid")
+        self.btn_plan.setEnabled(self._is_form_valid())
 
     def _collect(self):
         players = [{"discord_username": "", "static_id": self.p1_static.text().strip()}]
