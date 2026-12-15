@@ -3,12 +3,14 @@ from datetime import datetime
 import requests
 from PIL import Image
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QImage, QPixmap
+from PySide6.QtGui import QImage, QPixmap, QIntValidator
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QLineEdit, QPushButton, QFrame, QScrollArea, QFileDialog,
     QMessageBox, QDialog, QFormLayout, QComboBox
 )
+
+WINDOW_W, WINDOW_H = 1200, 850
 
 def resource_path(rel):
     base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
@@ -99,18 +101,18 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("369 — Team Registration Manager")
-        self.setFixedSize(960, 800)
+        self.setFixedSize(WINDOW_W, WINDOW_H)
         self.config = load_json(CONFIG_FILE, {"token": "", "channel_id": ""})
         self.data = load_json(DATA_FILE, {})
         self.scheduled_datetime = None
         self.scheduler = QTimer(self)
         self.scheduler.setInterval(1000)
         self.scheduler.timeout.connect(self.check_schedule)
+        self.digits = QIntValidator(0, 999999999, self)
         self._build_ui()
         self._load_data_into_ui()
         self._update_buttons_state()
 
-    # ---------- логотип ----------
     def _logo_widget(self):
         w = QWidget(); w.setFixedSize(64, 64)
         lay = QHBoxLayout(w); lay.setContentsMargins(0, 0, 0, 0); lay.setAlignment(Qt.AlignCenter)
@@ -123,6 +125,12 @@ class MainWindow(QMainWindow):
             lbl.setText("369"); lbl.setStyleSheet("color:#e01b1b; font-size:26px; font-weight:900;")
         lay.addWidget(lbl)
         return w
+
+    def _static_field(self, placeholder):
+        e = QLineEdit()
+        e.setPlaceholderText(placeholder)
+        e.setValidator(self.digits)
+        return e
 
     def _build_ui(self):
         root = QWidget(); root.setObjectName("root")
@@ -142,6 +150,15 @@ class MainWindow(QMainWindow):
         header.addWidget(settings_btn, 0, Qt.AlignTop)
         outer.addLayout(header)
 
+        # === УПРАВЛЕНИЕ наверху (только Очистить форму) ===
+        ctrl_card = QFrame(); ctrl_card.setObjectName("card")
+        ccl = QHBoxLayout(ctrl_card); ccl.setContentsMargins(18, 12, 18, 12)
+        ccl.addWidget(self._label("УПРАВЛЕНИЕ", "section")); ccl.addStretch()
+        self.btn_clear = QPushButton("Очистить форму"); self.btn_clear.setObjectName("danger")
+        self.btn_clear.clicked.connect(self.clear_form)
+        ccl.addWidget(self.btn_clear)
+        outer.addWidget(ctrl_card)
+
         # прокрутка
         scroll = QScrollArea(); scroll.setWidgetResizable(True)
         content = QWidget(); content.setObjectName("content")
@@ -150,7 +167,6 @@ class MainWindow(QMainWindow):
         # верхний ряд
         top_row = QHBoxLayout(); top_row.setSpacing(14)
 
-        # расписание
         sch_card = QFrame(); sch_card.setObjectName("card")
         sch_lay = QVBoxLayout(sch_card); sch_lay.setContentsMargins(18, 16, 18, 16); sch_lay.setSpacing(10)
         sch_lay.addWidget(self._label("РАСПИСАНИЕ", "section"))
@@ -176,7 +192,6 @@ class MainWindow(QMainWindow):
         sch_lay.addLayout(plan_row)
         top_row.addWidget(sch_card, 1)
 
-        # данные команды
         team_card = QFrame(); team_card.setObjectName("card")
         team_lay = QVBoxLayout(team_card); team_lay.setContentsMargins(18, 16, 18, 16); team_lay.setSpacing(8)
         team_lay.addWidget(self._label("ДАННЫЕ КОМАНДЫ", "section"))
@@ -205,16 +220,14 @@ class MainWindow(QMainWindow):
         roster_lay = QVBoxLayout(roster_card); roster_lay.setContentsMargins(18, 16, 18, 16); roster_lay.setSpacing(12)
         roster_lay.addWidget(self._label("СОСТАВ КОМАНДЫ", "section"))
 
-        # игрок 1 — Static ID
         p1_frame = QFrame(); p1_frame.setObjectName("player_card")
         p1_lay = QVBoxLayout(p1_frame); p1_lay.setContentsMargins(14, 12, 14, 12); p1_lay.setSpacing(6)
         p1_lay.addWidget(self._label("ИГРОК 1 — РЕГИСТРАТОР", "player_title"))
         p1_lay.addWidget(self._label("Static ID", "field_label"))
-        self.p1_static = QLineEdit(); self.p1_static.setPlaceholderText("Введите Static ID")
+        self.p1_static = self._static_field("Введите Static ID")
         p1_lay.addWidget(self.p1_static)
         roster_lay.addWidget(p1_frame)
 
-        # игроки 2..4 — Discord Username + Static ID
         self.player_widgets = []
         for i in range(2, 5):
             frame = QFrame(); frame.setObjectName("player_card")
@@ -226,7 +239,7 @@ class MainWindow(QMainWindow):
             fl.addWidget(username_edit)
 
             fl.addWidget(self._label("Static ID", "field_label"))
-            static_edit = QLineEdit(); static_edit.setPlaceholderText("Введите Static ID")
+            static_edit = self._static_field("Введите Static ID")
             fl.addWidget(static_edit)
 
             roster_lay.addWidget(frame)
@@ -234,7 +247,6 @@ class MainWindow(QMainWindow):
 
         col.addWidget(roster_card)
 
-        # ссылка
         links_card = QFrame(); links_card.setObjectName("card")
         links_lay = QVBoxLayout(links_card); links_lay.setContentsMargins(18, 16, 18, 16); links_lay.setSpacing(8)
         links_lay.addWidget(self._label("ССЫЛКА НА СООБЩЕНИЕ DISCORD", "section"))
@@ -242,21 +254,9 @@ class MainWindow(QMainWindow):
         links_lay.addWidget(self.discord_link)
         col.addWidget(links_card)
 
-        # управление
-        ctrl_card = QFrame(); ctrl_card.setObjectName("card")
-        ccl = QHBoxLayout(ctrl_card); ccl.setContentsMargins(18, 14, 18, 14)
-        ccl.addWidget(self._label("УПРАВЛЕНИЕ", "section")); ccl.addStretch()
-        self.btn_register = QPushButton("Зарегистрировать"); self.btn_register.setObjectName("primary")
-        self.btn_clear = QPushButton("Очистить форму"); self.btn_clear.setObjectName("danger")
-        self.btn_register.clicked.connect(self.register)
-        self.btn_clear.clicked.connect(self.clear_form)
-        ccl.addWidget(self.btn_register); ccl.addWidget(self.btn_clear)
-        col.addWidget(ctrl_card)
-
         col.addStretch()
         scroll.setWidget(content); outer.addWidget(scroll, 1)
 
-        # валидация
         required_fields = [self.team_name, self.discord_link, self.p1_static,
                            self.hh[1], self.mm[1], self.ss[1]]
         for _, d, s in self.player_widgets:
@@ -270,6 +270,7 @@ class MainWindow(QMainWindow):
         wrap = QVBoxLayout(); wrap.setSpacing(4)
         wrap.addWidget(self._label(label, "field_label"))
         edit = QLineEdit(default); edit.setAlignment(Qt.AlignCenter); edit.setMaxLength(2)
+        edit.setValidator(self.digits)
         wrap.addWidget(edit)
         return wrap, edit
 
@@ -331,7 +332,6 @@ class MainWindow(QMainWindow):
     def _update_buttons_state(self):
         self._refresh_invalid_styles()
         valid = self._is_form_valid()
-        self.btn_register.setEnabled(valid)
         self.btn_plan.setEnabled(valid)
 
     def _collect(self):
@@ -382,7 +382,6 @@ class MainWindow(QMainWindow):
             u.clear(); s.clear()
         self._update_buttons_state()
 
-    # ---------- планировщик ----------
     def _parse_time_today(self):
         try:
             h = int(self.hh[1].text() or 0); m = int(self.mm[1].text() or 0); s = int(self.ss[1].text() or 0)
@@ -425,7 +424,6 @@ class MainWindow(QMainWindow):
             else:
                 QMessageBox.warning(self, "369", f"Отправка не удалась:\n{msg}")
 
-    # ---------- отправка ----------
     def _build_message(self, d):
         lines = [
             "**НОВАЯ РЕГИСТРАЦИЯ — 369**",
@@ -442,22 +440,9 @@ class MainWindow(QMainWindow):
 
     def _send_registration(self, auto=False):
         d = self._collect()
-        if not auto and not self._is_form_valid():
-            return False, "Заполните все обязательные поля."
         content = self._build_message(d)
         shot = d["screenshot"] or None
         return send_to_discord_with_file(self.config, content, file_path=shot)
-
-    def register(self):
-        if not self._is_form_valid():
-            QMessageBox.warning(self, "369", "Заполните все обязательные поля.")
-            return
-        ok, msg = self._send_registration(auto=False)
-        if ok:
-            self.data = self._collect(); save_json(DATA_FILE, self.data)
-            QMessageBox.information(self, "369", "Регистрация отправлена в Discord ✅")
-        else:
-            QMessageBox.critical(self, "369", f"Ошибка отправки:\n{msg}")
 
     def open_token_dialog(self):
         dlg = TokenDialog(self, self.config)
