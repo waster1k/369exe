@@ -2,113 +2,83 @@
     font-family: "Segoe UI", "Arial";
     color: #e6e6e6;
 }
-QMainWindow, QWidget#root {
-    background-color: #0e0e0e;
-}
-QWidget#content {
-    background: transparent;
-}
-QLabel#title {
-    color: #ffffff;
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: 4px;
-}
-QLabel#subtitle {
-    color: #8a8a8a;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 2px;
-}
-QLabel#section {
-    color: #d9d9d9;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 2px;
-}
-QLabel#field_label {
-    color: #9a9a9a;
-    font-size: 12px;
-}
-QLabel#player_title {
-    color: #ffffff;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 1px;
-}
-QLabel#hint {
-    color: #666666;
-    font-size: 11px;
-}
+QMainWindow, QWidget#root { background-color: #0e0e0e; }
+QWidget#content { background: transparent; }
+QLabel#title { color:#ffffff; font-size:20px; font-weight:700; letter-spacing:4px; }
+QLabel#subtitle { color:#8a8a8a; font-size:11px; font-weight:600; letter-spacing:2px; }
+QLabel#section { color:#d9d9d9; font-size:12px; font-weight:700; letter-spacing:2px; }
+QLabel#field_label { color:#9a9a9a; font-size:12px; }
+QLabel#player_title { color:#ffffff; font-size:13px; font-weight:700; letter-spacing:1px; }
+QLabel#hint { color:#666666; font-size:11px; }
 QLabel#schedule_status {
     color: #f2c200;
     font-size: 14px;
     font-weight: 600;
 }
+
+/* Поля ввода */
 QLineEdit, QComboBox {
-    background: #151515;
-    border: 1px solid #262626;
-    border-radius: 6px;
-    padding: 8px 10px;
-    font-size: 13px;
-    selection-background-color: #e01b1b;
+    background:#151515;
+    border:1px solid #262626;
+    border-radius:6px;
+    padding:8px 10px;
+    font-size:13px;
+    selection-background-color:#2ecc71;
+}
+QLineEdit[filled="true"] {
+    border:1px solid #2ecc71;
 }
 QLineEdit:focus, QComboBox:focus {
-    border: 1px solid #e01b1b;
+    border:1px solid #2ecc71;
+    background:#161616;
 }
 QLineEdit[invalid="true"] {
-    border: 1px solid #e01b1b;
-    background: #1c0f0f;
+    border:1px solid #e01b1b;
+    background:#1c0f0f;
 }
-QComboBox::drop-down {
-    border: none;
-    width: 24px;
-}
+QComboBox::drop-down { border:none; width:24px; }
+
+/* Кнопки */
 QPushButton {
-    background: #1a1a1a;
-    border: 1px solid #2c2c2c;
-    border-radius: 6px;
-    padding: 8px 14px;
-    font-size: 13px;
-    font-weight: 600;
+    background:#1a1a1a;
+    border:1px solid #2c2c2c;
+    border-radius:6px;
+    padding:8px 14px;
+    font-size:13px;
+    font-weight:600;
 }
-QPushButton:hover {
-    border: 1px solid #e01b1b;
+QPushButton:hover { border:1px solid #e01b1b; }
+
+/* Зелёная кнопка "Запланировать" */
+QPushButton#primary_green {
+    background:#0f2a1a;
+    border:1px solid #2ecc71;
+    color:#ffffff;
 }
-QPushButton#primary {
-    background: #2a0a0a;
-    border: 1px solid #e01b1b;
-    color: #ffffff;
+QPushButton#primary_green:hover {
+    background:#2ecc71;
+    color:#0e0e0e;
 }
-QPushButton#primary:hover {
-    background: #e01b1b;
-    color: #0e0e0e;
+QPushButton#primary_green:disabled {
+    background:#161616;
+    border:1px solid #262626;
+    color:#555555;
 }
-QPushButton#primary:disabled {
-    background: #161616;
-    border: 1px solid #262626;
-    color: #555555;
-}
+
+/* Ярко-красная "Очистить форму" */
 QPushButton#danger {
-    background: #1a1a1a;
-    border: 1px solid #e01b1b;
-    color: #ff6b6b;
+    background:#3a0a0a;
+    border:1px solid #ff1a1a;
+    color:#ff1a1a;
 }
 QPushButton#danger:hover {
-    background: #e01b1b;
-    color: #0e0e0e;
+    background:#ff1a1a;
+    color:#0e0e0e;
 }
-QFrame#card {
-    background: #151515;
-    border: 1px solid #232323;
-    border-radius: 10px;
-}
-QFrame#player_card {
-    background: #181818;
-    border: 1px solid #262626;
-    border-radius: 8px;
-}
-QScrollArea { border: none; background: transparent; }
-QScrollBar:vertical { background: transparent; width: 8px; }
-QScrollBar::handle:vertical { background: #333; border-radius: 4px; min-height: 24px; }
-QScrollBar::handle:vertical:hover { background: #e01b1b; }
+
+QFrame#card { background:#151515; border:1px solid #232323; border-radius:10px; }
+QFrame#player_card { background:#181818; border:1px solid #262626; border-radius:8px; }
+QScrollArea { border:none; background:transparent; }
+QScrollBar:vertical { background:transparent; width:8px; }
+QScrollBar::handle:vertical { background:#333; border-radius:4px; min-height:24px; }
+QScrollBar::handle:vertical:hover { background:#e01b1b; }
