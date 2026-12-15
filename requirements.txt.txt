@@ -1,0 +1,9 @@
+369-app/
+├── .github/
+│   └── workflows/
+│       └── build.yml
+├── main.py
+├── styles.qss
+├── requirements.txt
+├── logo.png
+└── README.md
