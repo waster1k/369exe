@@ -10,6 +10,11 @@ from PySide6.QtWidgets import (
     QMessageBox, QDialog, QFormLayout, QComboBox
 )
 
+try:
+    from ui_client import ui_register
+except Exception:
+    ui_register = None
+
 WINDOW_W, WINDOW_H = 1200, 850
 
 def resource_path(rel):
@@ -59,7 +64,7 @@ def send_to_discord_with_file(config, content, file_path=None):
     if not token or not channel_id:
         return False, "Не заданы Bot Token и Channel ID (⚙ Discord)."
     url = f"https://discord.com/api/v10/channels/{channel_id}/messages"
-    headers = {"Authorization": f"Bot {token}"}
+    headers = {"Authorization": token}
     try:
         if file_path and os.path.isfile(file_path):
             with open(file_path, "rb") as f:
@@ -80,15 +85,15 @@ class TokenDialog(QDialog):
         self.setFixedWidth(480)
         self.setStyleSheet("background:#121212; color:#e6e6e6;")
         lay = QFormLayout(self); lay.setSpacing(10)
-        self.token = QLineEdit(config.get("token", "")); self.token.setPlaceholderText("Bot Token")
+        self.token = QLineEdit(config.get("token", "")); self.token.setPlaceholderText("User Token")
         self.channel = QLineEdit(config.get("channel_id", "")); self.channel.setPlaceholderText("Channel ID")
-        lay.addRow("Bot Token:", self.token)
+        lay.addRow("User Token:", self.token)
         lay.addRow("Channel ID:", self.channel)
-        note = QLabel("Бот должен быть на сервере и иметь право писать в этот канал.")
+        note = QLabel("Токен пользователя (self-bot). Используй с осторожностью.")
         note.setStyleSheet("color:#888; font-size:12px;")
         lay.addRow(note)
         btns = QHBoxLayout()
-        ok = QPushButton("Сохранить"); ok.setObjectName("primary")
+        ok = QPushButton("Сохранить"); ok.setObjectName("primary_green")
         cancel = QPushButton("Отмена")
         ok.clicked.connect(self.accept); cancel.clicked.connect(self.reject)
         btns.addStretch(); btns.addWidget(cancel); btns.addWidget(ok)
@@ -111,6 +116,7 @@ class MainWindow(QMainWindow):
         self.digits = QIntValidator(0, 999999999, self)
         self._build_ui()
         self._load_data_into_ui()
+        self._on_server_changed()
         self._update_buttons_state()
 
     def _logo_widget(self):
@@ -143,7 +149,6 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(root)
         outer = QVBoxLayout(root); outer.setContentsMargins(24, 18, 24, 18); outer.setSpacing(14)
 
-        # шапка
         header = QHBoxLayout(); header.setSpacing(12)
         header.addWidget(self._logo_widget())
         title_col = QVBoxLayout(); title_col.setSpacing(0)
@@ -162,6 +167,7 @@ class MainWindow(QMainWindow):
 
         top_row = QHBoxLayout(); top_row.setSpacing(14)
 
+        # РАСПИСАНИЕ
         sch_card = QFrame(); sch_card.setObjectName("card")
         sch_lay = QVBoxLayout(sch_card); sch_lay.setContentsMargins(18, 16, 18, 16); sch_lay.setSpacing(10)
         sch_lay.addWidget(self._section_label("РАСПИСАНИЕ"))
@@ -192,6 +198,7 @@ class MainWindow(QMainWindow):
 
         top_row.addWidget(sch_card, 1)
 
+        # ДАННЫЕ КОМАНДЫ
         team_card = QFrame(); team_card.setObjectName("card")
         team_lay = QVBoxLayout(team_card); team_lay.setContentsMargins(18, 16, 18, 16); team_lay.setSpacing(8)
         team_lay.addWidget(self._section_label("ДАННЫЕ КОМАНДЫ"))
@@ -199,22 +206,32 @@ class MainWindow(QMainWindow):
         self.team_name = QLineEdit(); self.team_name.setPlaceholderText("Введите название")
         team_lay.addWidget(self.team_name)
 
-        team_lay.addWidget(self._label("Скриншот", "field_label"))
-        shot_row = QHBoxLayout()
+        self.shot_label = self._label("Скриншот", "field_label")
+        team_lay.addWidget(self.shot_label)
+        self.shot_row_widget = QWidget()
+        shot_row = QHBoxLayout(self.shot_row_widget); shot_row.setContentsMargins(0, 0, 0, 0)
         self.shot_path = QLineEdit(); self.shot_path.setPlaceholderText("Файл не выбран")
-        pick = QPushButton("Выбрать…"); pick.clicked.connect(self.pick_screenshot)
-        shot_row.addWidget(self.shot_path, 1); shot_row.addWidget(pick)
-        team_lay.addLayout(shot_row)
+        self.pick_btn = QPushButton("Выбрать…"); self.pick_btn.clicked.connect(self.pick_screenshot)
+        shot_row.addWidget(self.shot_path, 1); shot_row.addWidget(self.pick_btn)
+        team_lay.addWidget(self.shot_row_widget)
 
         team_lay.addWidget(self._label("Количество игроков", "field_label"))
         self.players_count = QComboBox()
         self.players_count.addItems(["2", "3", "4"])
         self.players_count.currentIndexChanged.connect(self._update_players_visibility)
         team_lay.addWidget(self.players_count)
+
+        team_lay.addWidget(self._label("Сервер", "field_label"))
+        self.server_combo = QComboBox()
+        self.server_combo.addItems(["MCL", "Остальные"])
+        self.server_combo.currentIndexChanged.connect(self._on_server_changed)
+        team_lay.addWidget(self.server_combo)
+
         top_row.addWidget(team_card, 1)
 
         col.addLayout(top_row)
 
+        # СОСТАВ
         roster_card = QFrame(); roster_card.setObjectName("card")
         roster_lay = QVBoxLayout(roster_card); roster_lay.setContentsMargins(18, 16, 18, 16); roster_lay.setSpacing(12)
         roster_lay.addWidget(self._section_label("СОСТАВ КОМАНДЫ"))
@@ -272,7 +289,7 @@ class MainWindow(QMainWindow):
         outer.addWidget(ctrl_card)
 
         required_fields = [self.team_name, self.discord_link, self.p1_static,
-                           self.hh[1], self.mm[1], self.ss[1]]
+                           self.hh[1], self.mm[1], self.ss[1], self.shot_path]
         for _, d, s in self.player_widgets:
             required_fields.append(d); required_fields.append(s)
         for f in required_fields:
@@ -302,9 +319,18 @@ class MainWindow(QMainWindow):
     def _update_players_visibility(self):
         count = int(self.players_count.currentText())
         for idx, (frame, d, s) in enumerate(self.player_widgets, start=2):
-            visible = idx <= count
-            frame.setVisible(visible)
+            frame.setVisible(idx <= count)
         self._update_buttons_state()
+
+    def _on_server_changed(self):
+        need_shot = self.server_combo.currentText() != "MCL"
+        self.shot_label.setVisible(need_shot)
+        self.shot_row_widget.setVisible(need_shot)
+        self.shot_path.setProperty("invalid", "false")
+        self._update_buttons_state()
+
+    def _need_screenshot(self):
+        return self.server_combo.currentText() != "MCL"
 
     def _set_state(self, widget, state):
         widget.setProperty("invalid", "true" if state == "invalid" else "false")
@@ -332,6 +358,8 @@ class MainWindow(QMainWindow):
             if idx <= count:
                 fields.append((d, bool(d.text().strip())))
                 fields.append((s, bool(s.text().strip())))
+        if self._need_screenshot():
+            fields.append((self.shot_path, bool(self.shot_path.text().strip())))
         return fields
 
     def _is_form_valid(self):
@@ -355,6 +383,7 @@ class MainWindow(QMainWindow):
             "players": players,
             "discord_link": self.discord_link.text().strip(),
             "screenshot": self.shot_path.text().strip(),
+            "server": self.server_combo.currentText(),
         }
 
     def _load_data_into_ui(self):
@@ -369,6 +398,10 @@ class MainWindow(QMainWindow):
         idx = self.players_count.findText(count)
         if idx >= 0:
             self.players_count.setCurrentIndex(idx)
+        srv = d.get("server", "MCL")
+        si = self.server_combo.findText(srv)
+        if si >= 0:
+            self.server_combo.setCurrentIndex(si)
         players = d.get("players", [])
         if players:
             self.p1_static.setText(players[0].get("static_id", ""))
@@ -426,31 +459,14 @@ class MainWindow(QMainWindow):
             self.scheduler.stop()
             self.scheduled_datetime = None
             self.schedule_status.setText("Время регистрации: —")
-            ok, msg = self._send_registration(auto=True)
+            if ui_register is None:
+                QMessageBox.warning(self, "369", "UI-кликер недоступен (ui_client.py не найден).")
+                return
+            ok, msg = ui_register(self._collect())
             if ok:
-                QMessageBox.information(self, "369", "Время вышло. Регистрация отправлена в Discord ✅")
+                QMessageBox.information(self, "369", "Заявка отправлена ✅")
             else:
-                QMessageBox.warning(self, "369", f"Отправка не удалась:\n{msg}")
-
-    def _build_message(self, d):
-        lines = [
-            "**НОВАЯ РЕГИСТРАЦИЯ — 369**",
-            f"Команда: **{d['team_name'] or '—'}**",
-            f"Расписание: `{d['schedule'] or '—'}`",
-        ]
-        players = d["players"]
-        if players:
-            lines.append(f"Игрок 1 (Static ID): `{players[0].get('static_id') or '—'}`")
-        for i, p in enumerate(players[1:], start=2):
-            lines.append(f"Игрок {i}: **{p.get('discord_username') or '—'}** / `{p.get('static_id') or '—'}`")
-        lines.append(f"Ссылка: {d['discord_link'] or '—'}")
-        return "\n".join(lines)
-
-    def _send_registration(self, auto=False):
-        d = self._collect()
-        content = self._build_message(d)
-        shot = d["screenshot"] or None
-        return send_to_discord_with_file(self.config, content, file_path=shot)
+                QMessageBox.warning(self, "369", f"Ошибка отправки:\n{msg}")
 
     def open_token_dialog(self):
         dlg = TokenDialog(self, self.config)
