@@ -29,7 +29,7 @@ jobs:
 
       - name: Build EXE
         run: |
-          pyinstaller --noconfirm --onefile --windowed --icon "app.ico" --name "369_DarkMetal" --add-data "styles.qss;." --add-data "logo.png;." main.py
+          pyinstaller --noconfirm --onefile --windowed --icon "app.ico" --name "369_DarkMetal" --add-data "styles.qss;." --add-data "logo.png;." --add-data "ui_client.py;." --add-data "assets;assets" --hidden-import ui_client --hidden-import pyautogui --hidden-import pygetwindow --hidden-import cv2 main.py
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
